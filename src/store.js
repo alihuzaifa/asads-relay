@@ -32,7 +32,9 @@ export async function openDb({ uri = '', file = './data/relay.db' } = {}) {
     });
     const Pool = pg.default?.Pool ?? pg.Pool;
     const local = /sslmode=disable|localhost|127\.0\.0\.1/.test(uri);
-    const pool = new Pool({ connectionString: uri, max: 4, ssl: local ? undefined : { rejectUnauthorized: false } });
+    // the pg driver reads sslmode=require as full verification; we set ssl ourselves, so drop it from the URL (GOWA keeps it)
+    const pgUri = uri.replace(/([?&])sslmode=[^&]*&?/, '$1').replace(/[?&]$/, '');
+    const pool = new Pool({ connectionString: pgUri, max: 4, ssl: local ? undefined : { rejectUnauthorized: false } });
     const numbered = (sql) => {
       let n = 0;
       return sql.replace(/\?/g, () => `$${++n}`);
