@@ -1,0 +1,10 @@
+{
+  "name": "asads-relay",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "scripts": { "start": "node src/index.js" },
+  "engines": { "node": ">=24" },
+  "optionalDependencies": { "pg": "8.13.1" }
+}

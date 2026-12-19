@@ -1,0 +1,25 @@
+# GOWA + the relay in one container, on this computer. See README.md in this folder.
+name: asads-relay
+services:
+  relay:
+    build: .
+    container_name: asads-relay-app
+    restart: unless-stopped
+    ports:
+      # the app (and the test APK) talks to this port
+      - "${RELAY_PORT:-8787}:8080"
+    env_file:
+      - .env
+    volumes:
+      # the linked WhatsApp session (GOWA) and the chats (relay) live here
+      - data:/app/storages
+      - relay-data:/relay/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "200k"
+        max-file: "5"
+
+volumes:
+  data:
+  relay-data:
