@@ -225,14 +225,14 @@ export function createRelay({ store, gowa, token, webhookSecret, linkPhone = '',
       if (path === '/v1/status' && req.method === 'GET') {
         const s = await gowa.status();
         // some other number got linked: logged out here, and said so
-        if (await enforce(s)) return json(res, 200, { connected: false, online: false, number: '', state: 'wrong_number' });
+        if (await enforce(s)) return json(res, 200, { connected: false, online: false, number: '', phone: linkPhone, state: 'wrong_number' });
         // linked but the line dropped: ask GOWA to connect again, at most twice a minute
         if (s.linked && !s.online && now() - woke > 30_000) {
           woke = now();
           gowa.reconnect().catch(() => {});
         }
         const state = s.linked ? 'linked' : !linkPhone ? 'not_set_up' : wrong ? 'wrong_number' : 'unlinked';
-        return json(res, 200, { connected: s.linked, online: s.online, number: s.linked ? numberOf(s.jid) : '', state });
+        return json(res, 200, { connected: s.linked, online: s.online, number: s.linked ? numberOf(s.jid) : '', phone: linkPhone, state });
       }
       if (path === '/v1/unread' && req.method === 'GET') return json(res, 200, await store.unread());
       if (path === '/v1/link/code' && req.method === 'POST') {
