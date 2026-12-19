@@ -34,6 +34,6 @@ echo "relay started pid $RELAY_PID"
 
 trap 'kill $GOWA_PID $RELAY_PID 2>/dev/null' TERM INT
 while kill -0 $GOWA_PID 2>/dev/null && kill -0 $RELAY_PID 2>/dev/null; do sleep 2; done
-if kill -0 $GOWA_PID 2>/dev/null; then echo "relay process stopped"; else echo "gowa process stopped"; fi
+echo "gowa=$GOWA_PID relay=$RELAY_PID"; ps 2>&1 | head -20; [ -d /proc/$GOWA_PID ] && echo "gowa proc dir exists"; [ -d /proc/$RELAY_PID ] && echo "relay proc dir exists"; kill -0 $GOWA_PID; echo "kill0 gowa rc=$?"; kill -0 $RELAY_PID; echo "kill0 relay rc=$?"
 kill $GOWA_PID $RELAY_PID 2>/dev/null || true
 exit 1
