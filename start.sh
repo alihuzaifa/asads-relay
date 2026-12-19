@@ -24,7 +24,8 @@ export GOWA_URL="http://127.0.0.1:3000"
 # there (so a restart does not unlink the number) and the relay keeps the chats (its tables are all named relay_*).
 [ -n "${DB_URI:-}" ] || unset DB_URI
 
-/entrypoint.sh rest &
+# the dashboard download from GitHub is rate-limited on shared hosts and GOWA stops when it fails; the app does not use the dashboard
+/entrypoint.sh rest --ui-enabled=false --ui-auto-update=false &
 GOWA_PID=$!
 mkdir -p /relay/data
 node /relay/src/index.js &
