@@ -32,8 +32,10 @@ node /relay/src/index.js &
 RELAY_PID=$!
 echo "relay started pid $RELAY_PID"
 
+# kill -0 says "not permitted" on Render for GOWA (it runs as another user), so look in /proc instead
+alive() { [ -d "/proc/$1" ]; }
 trap 'kill $GOWA_PID $RELAY_PID 2>/dev/null' TERM INT
-while kill -0 $GOWA_PID 2>/dev/null && kill -0 $RELAY_PID 2>/dev/null; do sleep 2; done
-echo "gowa=$GOWA_PID relay=$RELAY_PID"; ps 2>&1 | head -20; [ -d /proc/$GOWA_PID ] && echo "gowa proc dir exists"; [ -d /proc/$RELAY_PID ] && echo "relay proc dir exists"; kill -0 $GOWA_PID; echo "kill0 gowa rc=$?"; kill -0 $RELAY_PID; echo "kill0 relay rc=$?"
+while alive $GOWA_PID && alive $RELAY_PID; do sleep 2; done
+if alive $GOWA_PID; then echo "relay process stopped"; else echo "gowa process stopped"; fi
 kill $GOWA_PID $RELAY_PID 2>/dev/null || true
 exit 1
