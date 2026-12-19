@@ -29,8 +29,10 @@ GOWA_PID=$!
 mkdir -p /relay/data
 node /relay/src/index.js &
 RELAY_PID=$!
+echo "relay started pid $RELAY_PID"
 
 trap 'kill $GOWA_PID $RELAY_PID 2>/dev/null' TERM INT
 while kill -0 $GOWA_PID 2>/dev/null && kill -0 $RELAY_PID 2>/dev/null; do sleep 2; done
+if kill -0 $GOWA_PID 2>/dev/null; then echo "relay process stopped"; else echo "gowa process stopped"; fi
 kill $GOWA_PID $RELAY_PID 2>/dev/null || true
 exit 1
