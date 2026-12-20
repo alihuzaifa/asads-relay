@@ -86,6 +86,14 @@ export function gowaClient({ url, user, pass, device = 'asads-eats', fetchFn = f
       form.set('audio', new Blob([bytes], { type: mime }), `voice.${ext}`);
       return sent(await ask('POST', '/send/audio', null, { form, scoped: true }));
     },
+    async sendImage(phone, bytes, mime, caption = '') {
+      const form = new FormData();
+      form.set('phone', phone);
+      if (caption) form.set('caption', caption);
+      const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' }[mime] || 'jpg';
+      form.set('image', new Blob([bytes], { type: mime }), `photo.${ext}`);
+      return sent(await ask('POST', '/send/image', null, { form, scoped: true }));
+    },
     /** Changes the text of a message we sent (WhatsApp allows it for about 15 minutes). POST /message/{id}/update */
     async edit(phone, id, message) {
       const r = await ask('POST', `/message/${encodeURIComponent(id)}/update`, { phone, message }, { scoped: true });

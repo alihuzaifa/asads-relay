@@ -315,6 +315,20 @@ export function createRelay({ store, gowa, token, webhookSecret, linkPhone = '',
         const saved = await store.saveMessage({ id: r.id, chat, fromMe: true, kind: 'voice', text: '', media: r.id, at: now(), status: early.get(r.id)?.status || 'sent', clientId: cid }, { phone: numberOf(chat) });
         return json(res, 200, { message: saved, ext: MIME_EXT[mime] || 'bin' });
       }
+      if ((m = path.match(/^\/v1\/chats\/([^/]+)\/image$/)) && req.method === 'POST') {
+        const chat = chatIdOf(m[1]);
+        const bytes = await readBody(req, maxMedia);
+        if (!bytes.length) return json(res, 400, { error: 'empty' });
+        const mime = String(req.headers['content-type'] || 'image/jpeg').split(';')[0];
+        if (!mime.startsWith('image/')) return json(res, 400, { error: 'not_an_image' });
+        const cid = String(req.headers['x-client-id'] ?? '').slice(0, 64);
+        const dup = await store.byClientId(cid);
+        if (dup) return json(res, 200, { message: dup });
+        const r = await gowa.sendImage(chat, bytes, mime);
+        await store.putMedia(r.id, mime, bytes);
+        const saved = await store.saveMessage({ id: r.id, chat, fromMe: true, kind: 'image', text: '', media: r.id, at: now(), status: early.get(r.id)?.status || 'sent', clientId: cid }, { phone: numberOf(chat) });
+        return json(res, 200, { message: saved });
+      }
       if ((m = path.match(/^\/v1\/chats\/([^/]+)\/read$/)) && req.method === 'POST') {
         const chat = chatIdOf(m[1]);
         const { ids } = await store.markRead(chat);
